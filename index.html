@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[url(bg1.jpg)] bg-cover bg-no-repeat">
+    <script>
+        //body.classList="bg-[url(bg.jpg)]"
+        
+        
+        let parent=document.createElement("div")
+        parent.classList.add("flex","flex-col","justify-center","items-center","gap-3","mt-10")
+        let add= document.createElement("button")
+        add.innerText="add task"
+        add.classList.add("bg-[rgba(163,187,178)]","text-black","w-25","px-4", "py-2","border" ,"border-white", "rounded",)
+        let main=document.createElement("div")
+        main.classList += "bg-white/40 text-[25px] w-150 font-medium font-serif text-black border-black " 
+        document.body.appendChild(parent)
+        parent.appendChild(add)
+        parent.appendChild(main)
+        // add.addEventListener("click",function(){
+        //     window.location.href="inputpage.html"
+        // })
+        let container = document.createElement("div")
+        container.classList.add("flex","flex-col","justify-center","items-center","gap-3","mt-10")
+        container.style.display="none"
+         let store =retrivetasks()
+        console.log(store)
+        if(store==null){
+            store=[]
+        }
+        else{
+            for(i=0;i<store.length;i++){
+                createtasks(store[i].id,store[i].task,store[i].description)
+
+            }
+
+        }
+
+
+        let task = document.createElement("input")
+        task.placeholder = "enter task"
+        task.classList.add("border","p-2","w-100")
+
+        let des = document.createElement("textarea")
+        des.placeholder = "Enter description"
+        des.classList.add("border","p-2","w-100")
+
+        let addBtn = document.createElement("button")
+        addBtn.innerText = "Add"
+        addBtn.classList.add("bg-[rgba(163,187,178)]","text-black","px-4", "py-2","border" ,"w-50","border-white", "rounded")
+        let Show = document.createElement("button")
+        Show.innerText = "Show"
+        Show.classList.add("bg-[rgba(163,187,178)]","text-black","px-4", "py-2","border" ,"w-50","border-white", "rounded")
+    
+
+        container.appendChild(task)
+        container.appendChild(des)
+        container.appendChild(addBtn)
+        container.appendChild(Show)
+
+        document.body.appendChild(container) 
+
+        Show.addEventListener("click",hideshow)
+
+        add.addEventListener("click",function(){
+            
+            container.style.display="flex"
+            parent.style.display="none"
+
+        })
+        addBtn.addEventListener("click",function(){
+            if (task.value==""){
+                alert("ENTER TASK")
+                return
+
+            }
+            if (des.value==""){
+                alert("ENTER TASK")
+                return
+
+            }
+            let val=task.value
+            let data=des.value
+            let newnode=document.createElement("div")
+            let date=new Date
+            newnode.id=date.getTime()
+            addtolocalstorage(newnode.id,val,data)
+            // store.push({"id":newnode.id,"task":val,"description":data})
+            // console.log(store)
+            // localStorage.setItem("tasks",JSON.stringify(store))
+            
+            newnode.classList=" border border-black"
+            br=document.createElement("br")
+            para1=document.createElement("p")
+            para1.innerText=val
+            para1.classList.add("font-bold","mx-3")
+            //para1.classList="basis-2/10"
+            
+            para2=document.createElement("p")
+            para2.innerText=data
+            para2.classList.add("border-2","border-black","rounded","w-140","mx-3","text-[20px]","px-2","bg-white-700")
+            //para2.classList="basis-6/10"
+            
+            del=document.createElement("button")
+            del.innerText="🗑️"
+            //del.classList="basis-1/10"
+            del.addEventListener("click",()=>{
+
+                newnode.remove()
+                let temp=[]
+                for(let i=0 ; i<store.length; i++){
+                    if(store[i].id != Number(newnode.id)){
+                        temp.push(store[i])
+                    }
+                }
+                store=temp
+                localStorage.setItem("tasks",JSON.stringify(store))
+            })
+            edit=document.createElement('button')
+            edit.innerText="✏️"
+            //edit.classList="basis-1/10"
+            edit.addEventListener("click",function(){
+                task.value=val
+                des.value=data
+                main.removeChild(newnode)
+                let temp=[]
+                for(let i=0 ; i<store.length; i++){
+                    if(store[i].id != Number(newnode.id)){
+                        temp.push(store[i])
+                    }
+                }
+                store=temp
+                localStorage.setItem("tasks",JSON.stringify(store))
+                container.style.display="flex"
+                parent.style.display="none"
+
+
+            })
+            done=document.createElement("button")
+            done.innerText="✔️"
+            done.classList="basis-1/10"
+            done.addEventListener("click",()=>{
+                p=newnode.childNodes[0]
+                p.classList.toggle("line-through")
+
+            })
+
+            main.appendChild(newnode)
+            newnode.appendChild(para1)
+            newnode.appendChild(para2)
+            newnode.appendChild(del)
+            newnode.appendChild(edit)
+            newnode.appendChild(done)
+            container.style.display="none"
+            parent.style.display="flex"
+            task.value=""
+            des.value=""
+
+        })
+        function createtasks(id,tasks,desc){
+             
+            let val=tasks
+            let data=desc
+            let newnode=document.createElement("div")
+            newnode.id=id
+            // store.push({"id":newnode.id,"task":val,"description":data})
+            // console.log(store)
+            // localStorage.setItem("tasks",JSON.stringify(store))
+            
+            newnode.classList=" border border-black"
+            br=document.createElement("br")
+            para1=document.createElement("p")
+            para1.innerText=val
+            para1.classList.add("font-bold","mx-3")
+            //para1.classList="basis-2/10"
+            
+            para2=document.createElement("p")
+            para2.innerText=data
+            para2.classList.add("border-2","boder-black","rounded","w-140","mx-3","text-[20px]","px-2","bg-white-700")
+            //para2.classList="basis-6/10"
+            del=document.createElement("button")
+            del.innerText="🗑️"
+            //del.classList="basis-1/10"
+            del.addEventListener("click",()=>{
+
+                newnode.remove()
+                let temp=[]
+                for(let i=0 ; i<store.length; i++){
+                    if(store[i].id != Number(newnode.id)){
+                        temp.push(store[i])
+                    }
+                }
+                store=temp
+                localStorage.setItem("tasks",JSON.stringify(store))
+            })
+            edit=document.createElement('button')
+            edit.innerText="✏️"
+            //edit.classList="basis-1/10"
+            edit.addEventListener("click",function(){
+                task.value=val
+                des.value=data
+                main.removeChild(newnode)
+                let temp=[]
+                for(let i=0 ; i<store.length; i++){
+                    if(store[i].id != Number(newnode.id)){
+                        temp.push(store[i])
+                    }
+                }
+                store=temp
+                localStorage.setItem("tasks",JSON.stringify(store))
+                container.style.display="flex"
+                parent.style.display="none"
+
+
+            })
+            done=document.createElement("button")
+            done.innerText="✔️"
+            done.classList="basis-1/10"
+            done.addEventListener("click",()=>{
+                p=newnode.childNodes[0]
+                p.classList.toggle("line-through")
+
+            })
+
+            main.appendChild(newnode)
+            newnode.appendChild(para1)
+            newnode.appendChild(para2)
+            newnode.appendChild(del)
+            newnode.appendChild(edit)
+            newnode.appendChild(done)
+            container.style.display="none"
+            parent.style.display="flex"
+            // task.value=""
+            // des.value=""
+
+        }
+        
+        function hideshow(){
+          container.style.display="none"
+          parent.style.display="flex"
+          flag=false
+          if(store.length==0){
+            flag=true
+            let msg=document.createElement("div")
+            msg.innerText="THERE IS NO TASK YET."
+            msg.classList="bg-black text-white border-2 border-white"
+            parent.appendChild(msg)
+
+          }
+          else{
+            if(flag==true){
+                parent.removeChild(msg)
+          }  
+        }
+        }
+        function addtolocalstorage(id,val,data){
+
+            store.push({"id":id,"task":val,"description":data})
+            console.log(store)
+            localStorage.setItem("tasks",JSON.stringify(store))
+            
+        }
+        function retrivetasks(){
+            storeStr=localStorage.getItem("tasks")
+            storeArr=JSON.parse(storeStr)
+            return storeArr
+        }
+    </script>
+</body>
+</html>
